@@ -403,7 +403,10 @@ export default function App() {
   const [apiError, setApiError] = useState(null);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   
-  const [profileImage, setProfileImage] = useState(null);
+  // Default to rahul.jpg, with a fallback error state
+  const [profileImage, setProfileImage] = useState('rahul.jpg');
+  const [profileImageError, setProfileImageError] = useState(false);
+  
   const profileInputRef = useRef(null);
 
   const handleCompare = async () => {
@@ -470,6 +473,7 @@ export default function App() {
       const reader = new FileReader();
       reader.onloadend = () => {
         setProfileImage(reader.result);
+        setProfileImageError(false); // Reset error so the uploaded image displays properly
       };
       reader.readAsDataURL(file);
     }
@@ -814,8 +818,14 @@ Content-Type: application/json
                   accept="image/*" 
                   style={{ display: 'none' }}
                 />
-                {profileImage ? (
-                  <img src={profileImage} alt="Rahul Raveendran" className="profile-img" />
+                
+                {profileImage && !profileImageError ? (
+                  <img 
+                    src={profileImage} 
+                    alt="Rahul Raveendran" 
+                    className="profile-img" 
+                    onError={() => setProfileImageError(true)}
+                  />
                 ) : (
                   <>
                     <UserCircle size={80} className="profile-icon" />
@@ -824,6 +834,7 @@ Content-Type: application/json
                     </div>
                   </>
                 )}
+                
               </div>
               
               <div className="about-text">
